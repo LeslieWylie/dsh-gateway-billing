@@ -1,0 +1,4 @@
+# dsh-gateway-billing: per-conversation model cost display
+- insert:
+    - id: gateway-billing
+      name: 'dsh-gateway-billing'

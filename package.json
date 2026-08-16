@@ -1,0 +1,26 @@
+{
+  "name": "dsh-gateway-billing",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": { "default": "./lib/index.js" },
+    "./client": { "default": "./lib/client.js" },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
+      ],
+      "platform": "web"
+    }
+  },
+  "files": ["lib", "cordis.patch.yml", "LICENSE", "README.md", "README.en.md", "CHANGELOG.md"],
+  "keywords": ["dsh-plugin", "billing", "gateway", "new-api", "pricing"],
+  "license": "MIT"
+}
