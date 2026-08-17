@@ -66,14 +66,15 @@ test('apply(): not_configured when pricingUrl is missing', async () => {
   const { ctx, call } = fakeCtx()
   await plugin.apply(ctx, {})
   const result = await call('pricing', {})
-  assert.equal(result.data.error, 'not_configured')
+  assert.equal(result.value.error, 'not_configured')
 })
 
 test('apply(): unknown endpoint returns an error, not a silent no-op', async () => {
   const { ctx, call } = fakeCtx()
   await plugin.apply(ctx, {})
   const result = await call('nonsense', {})
-  assert.equal(result.error.code, 'UNKNOWN')
+  assert.equal(result.ok, false)
+  assert.equal(result.error.code, 'internal')
 })
 
 test('apply(): successful refresh populates pricing and clears the error', async (t) => {
@@ -86,18 +87,19 @@ test('apply(): successful refresh populates pricing and clears the error', async
   const { ctx, call } = fakeCtx()
   await plugin.apply(ctx, { pricingUrl: 'https://gw.example/api/pricing' })
   const result = await call('refresh', {})
-  assert.equal(result.data.error, null)
-  assert.equal(result.data.byModel['gpt-4o'].r, 2.5)
+  assert.equal(result.ok, true)
+  assert.equal(result.value.error, null)
+  assert.equal(result.value.byModel['gpt-4o'].r, 2.5)
 })
 
 test('apply(): failed fetch surfaces a distinct error, never a silent $0', async (t) => {
   const originalFetch = globalThis.fetch
   t.after(() => { globalThis.fetch = originalFetch })
-  globalThis.fetch = async () => ({ ok: false, json: async () => ({}) })
+  globalThis.fetch = async () => ({ ok: false, status: 502, json: async () => ({}) })
   const { ctx, call } = fakeCtx()
   await plugin.apply(ctx, { pricingUrl: 'https://gw.example/api/pricing' })
   const result = await call('refresh', {})
-  assert.equal(result.data.error, 'unexpected pricing payload')
+  assert.equal(result.value.error, 'pricing HTTP 502')
 })
 
 test('apply(): re-apply with a new config resets stale pricing/error state (HMR case)', async (t) => {
@@ -114,6 +116,6 @@ test('apply(): re-apply with a new config resets stale pricing/error state (HMR 
   const second = fakeCtx()
   await plugin.apply(second.ctx, {})
   const result = await second.call('pricing', {})
-  assert.equal(result.data.error, 'not_configured')
-  assert.deepEqual(result.data.byModel, {})
+  assert.equal(result.value.error, 'not_configured')
+  assert.deepEqual(result.value.byModel, {})
 })

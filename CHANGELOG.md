@@ -1,8 +1,20 @@
 # Changelog
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This
-project has not cut a tagged release yet; everything below has landed under
-`0.1.0`.
+project has not cut a tagged release yet; everything below is unreleased.
+
+## [0.1.2] - Unreleased
+
+### Fixed
+
+- Return the official DSH RPC shape (`{ ok, value }`) instead of the legacy
+  `{ success, data }` shape. The old response was HTTP 200 but failed the
+  browser connection schema with `invalid_union`, leaving the dock stuck in a
+  pricing-load failure state.
+- Include the server-side alias index in the pricing snapshot so gateway model
+  suffixes can resolve consistently in the client.
+- Deduplicate concurrent refreshes, add a ten-second fetch timeout, and retry
+  transient client RPC failures with bounded backoff.
 
 ## [0.1.0] - Unreleased
 

@@ -36,7 +36,15 @@ test('browser bundle registers the package name expected by the profile loader',
 })
 
 const { __testables } = loadClientModule()
-const { fmtCost, fmtTokens, resolveRate, fold } = __testables
+const { fmtCost, fmtTokens, resolveRate, fold, normalizeRpcResult } = __testables
+
+test('normalizeRpcResult: accepts official ok/value RPC contract', () => {
+  assert.deepEqual(normalizeRpcResult({ ok: true, value: { byModel: {} } }), { byModel: {} })
+})
+
+test('normalizeRpcResult: keeps compatibility with the old success/data shape', () => {
+  assert.deepEqual(normalizeRpcResult({ success: true, data: { byModel: {} } }), { byModel: {} })
+})
 
 test('fmtCost: zero, negative, and non-finite amounts render as $0', () => {
   assert.equal(fmtCost(0), '$0')
