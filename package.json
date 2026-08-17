@@ -6,7 +6,7 @@
   "main": "lib/index.js",
   "scripts": {
     "test": "node --test",
-    "pack-check": "npm test && npm pack --dry-run"
+    "pack-check": "npm test && node scripts/check-pack.mjs"
   },
   "engines": { "node": ">=18" },
   "exports": {

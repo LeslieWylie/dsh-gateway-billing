@@ -1,14 +1,45 @@
 name: CI
+
 on:
   push:
   pull_request:
+
 jobs:
   test:
+    runs-on: ubuntu-latest
+    strategy:
+      # Report every engine, not just the first to break — a half-finished
+      # matrix hides which end of the supported range moved.
+      fail-fast: false
+      matrix:
+        # package.json declares `engines: { node: ">=18" }` and npm enforces it
+        # on install. Testing only the newest release left that claim unverified
+        # for the two versions most likely to actually break it.
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # No install step: this package has zero dependencies and no committed
+      # lockfile, so `npm install` only wrote a lockfile nobody consumed.
+      - run: npm test
+
+  pack:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm test
+
+      # Deliberately not `npm pack --dry-run`. That exits 0 when a `files` entry
+      # resolves to nothing — measured on npm 11, a bogus entry produced an
+      # identical tarball, identical exit 0, no warning — so as a gate it reads
+      # the same whether lib/ still ships or has silently stopped. This package
+      # points `main` and both `exports` subpaths at lib/, so that failure mode
+      # publishes an unimportable package. check-pack.mjs compares the allowlist
+      # against the real tarball listing and was proved by planting that entry:
+      # exit 1 with it, exit 0 without.
+      - run: node scripts/check-pack.mjs
