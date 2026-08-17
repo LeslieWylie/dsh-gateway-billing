@@ -28,6 +28,13 @@ function loadClientModule() {
   return captured.factory(fakeRequire)
 }
 
+test('browser bundle registers the package name expected by the profile loader', () => {
+  let captured = null
+  const fakeWindow = { __ModuleLoader__: { load: (opts) => { captured = opts } } }
+  new Function('window', source)(fakeWindow)
+  assert.equal(captured.id, 'dsh-gateway-billing')
+})
+
 const { __testables } = loadClientModule()
 const { fmtCost, fmtTokens, resolveRate, fold } = __testables
 
@@ -70,6 +77,11 @@ test('resolveRate: exact model match wins over segment fallback', () => {
 test('resolveRate: falls back to the last path segment when no exact match', () => {
   const pricing = { byModel: {}, bySegment: { 'gpt-4o': { r: 2 } } }
   assert.equal(resolveRate('someproxy/openai/gpt-4o', pricing).r, 2)
+})
+
+test('resolveRate: strips dated deployment suffixes used by gateway response models', () => {
+  const pricing = { byModel: {}, bySegment: { 'deepseek-v4-flash': { r: 0.214 } } }
+  assert.equal(resolveRate('deepseek-v4-flash-0731', pricing).r, 0.214)
 })
 
 test('resolveRate: returns null when nothing matches, or pricing/model is missing', () => {

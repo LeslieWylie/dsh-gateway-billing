@@ -34,6 +34,13 @@ test('buildPriceTable: bySegment falls back to the last path component', () => {
   assert.equal(bySegment['gpt-4o'].r, 2.5)
 })
 
+test('buildPriceTable: creates aliases for dated deployment model names', () => {
+  const { byAlias } = buildPriceTable([
+    { model_name: 'ali/deepseek-v4-flash', quota_type: 0, model_ratio: 0.214 },
+  ])
+  assert.equal(byAlias['deepseek-v4-flash'].r, 0.214)
+})
+
 test('buildPriceTable: first entry wins on duplicate segment names', () => {
   const { bySegment } = buildPriceTable([
     { model_name: 'providerA/shared-name', model_ratio: 1 },

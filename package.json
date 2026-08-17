@@ -1,12 +1,14 @@
 {
   "name": "dsh-gateway-billing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "pack-check": "npm test && npm pack --dry-run"
   },
+  "engines": { "node": ">=18" },
   "exports": {
     ".": { "default": "./lib/index.js" },
     "./client": { "default": "./lib/client.js" },
@@ -25,5 +27,8 @@
   },
   "files": ["lib", "cordis.patch.yml", "LICENSE", "README.md", "README.en.md", "CHANGELOG.md"],
   "keywords": ["dsh-plugin", "billing", "gateway", "new-api", "pricing"],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/LeslieWylie/dsh-gateway-billing.git" },
+  "bugs": { "url": "https://github.com/LeslieWylie/dsh-gateway-billing/issues" },
+  "homepage": "https://github.com/LeslieWylie/dsh-gateway-billing#readme"
 }
