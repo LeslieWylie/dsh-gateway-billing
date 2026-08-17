@@ -7,6 +7,9 @@ project has not cut a tagged release yet; everything below is unreleased.
 
 ### Fixed
 
+- Read DSH's durable `tokenUsage` projection so paged or compacted sessions no
+  longer appear to have no model calls; label missing in-window model detail
+  explicitly.
 - Return the official DSH RPC shape (`{ ok, value }`) instead of the legacy
   `{ success, data }` shape. The old response was HTTP 200 but failed the
   browser connection schema with `invalid_union`, leaving the dock stuck in a

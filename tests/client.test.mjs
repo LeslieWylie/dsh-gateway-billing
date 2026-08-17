@@ -36,7 +36,7 @@ test('browser bundle registers the package name expected by the profile loader',
 })
 
 const { __testables } = loadClientModule()
-const { fmtCost, fmtTokens, resolveRate, fold, normalizeRpcResult } = __testables
+const { fmtCost, fmtTokens, resolveRate, fold, normalizeRpcResult, projectionUsage } = __testables
 
 test('normalizeRpcResult: accepts official ok/value RPC contract', () => {
   assert.deepEqual(normalizeRpcResult({ ok: true, value: { byModel: {} } }), { byModel: {} })
@@ -75,6 +75,20 @@ test('fmtTokens: thousands get a trimmed K suffix', () => {
 test('fmtTokens: millions get a trimmed M suffix', () => {
   assert.equal(fmtTokens(1_500_000), '1.5M')
   assert.equal(fmtTokens(2_000_000), '2M')
+})
+
+test('projectionUsage: reads official whole-session token buckets', () => {
+  assert.deepEqual(projectionUsage({
+    uncachedInputTokens: 100,
+    outputTokens: 50,
+    cacheReadTokens: 25,
+    cacheWriteTokens: 5,
+  }), { input: 100, output: 50, cache: 30, total: 180 })
+})
+
+test('projectionUsage: absent or empty projections do not create a false call', () => {
+  assert.equal(projectionUsage(undefined), null)
+  assert.equal(projectionUsage({ uncachedInputTokens: 0, outputTokens: 0 }), null)
 })
 
 test('resolveRate: exact model match wins over segment fallback', () => {
